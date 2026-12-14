@@ -1,0 +1,642 @@
+\documentclass[11pt,reqno,a4paper]{amsart}
+\usepackage[width=149mm,height=233mm,centering]{geometry}
+\usepackage{amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A weighted search for the van der Waerden number W(5,3)},
+  pdfauthor={Jeongmu Ryu},pdfsubject={Ramsey theory},
+  pdfkeywords={van der Waerden numbers, arithmetic progressions, Lean}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{computation}[theorem]{Computation}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\LL}{\mathcal{L}}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\batch}{\operatorname{batch}}
+\newcommand{\true}{\mathsf{true}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\release}[2]{\href{https://github.com/nogongpal-pixel/vdw-5-3-171-lean/blob/f4de88dbbfa22884577139a70957d38ee09e7eb4/#1}{\code{#2}}}
+\setlength{\emergencystretch}{1em}
+
+\title[A weighted search for $W(5,3)$]{A weighted search for the\\van der Waerden number $W(5,3)$}
+\author{Jeongmu Ryu}
+\email{rjmoo2008@gmail.com}
+\date{}
+\subjclass[2020]{Primary 05D10, Secondary 11B25}
+\keywords{Van der Waerden numbers, arithmetic progressions, Lean}
+
+\begin{document}
+\begin{abstract}
+We present a computer-assisted argument for $W(5,3)=171$.
+For a particular weighting of the first $171$ integers with total
+weight $30\,000$, we find $728$ sets of weight at least $5\,981$
+that contain no three-term arithmetic progression. The two heaviest
+classes in a five-coloring have combined weight at least $12\,000$.
+If all five classes were progression-free, both of these classes
+would occur on the list, yet the largest combined weight of two
+disjoint sets on the list is $11\,999$. We also give a fractional
+cover explaining why a bound on a single class cannot suffice.
+In Lean the lower bound and the deduction from the search use only
+standard axioms. The proof that the list is exhaustive relies on
+$512$ native evaluations.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Let $[n]=\{1,\ldots,n\}$, with $[0]=\varnothing$. Write $W(r,k)$ for
+the least $n$ such that every coloring of $[n]$ with $r$ available
+colors contains a monochromatic arithmetic progression of length $k$
+and positive common difference. We call a set \emph{progression-free}
+if it contains no three terms $a,a+d,a+2d$ with $d>0$.
+
+A coloring of $[170]$ with five progression-free classes has been
+known since 2009, when Heule and van Maaren obtained the bound
+$W(5,3)>170$~\cite[p.~6]{ahmed}. The coloring repeats a block of
+length $85$ twice~\cite{heule,hw}. Repeating the first symbol at position $171$
+would give the monochromatic progression $1,86,171$. The question
+is whether \emph{any} five progression-free sets can partition $[171]$.
+
+One might try to weight the points so that every progression-free
+set carries less than a fifth of the total weight. This is impossible.
+In the appendix we give a fractional cover showing that, for every
+choice of nonnegative weights of positive total, some progression-free
+set carries \emph{more} than a fifth. The two heaviest classes, however, must be disjoint. Related uses of weights
+and disjoint families in the Sidon partition problem appear in
+Rold\'an-Pensado, Raggi and Garibay~\cite[\S\S4.2--4.3]{sidon}.
+
+The choice of weights balances two constraints. An upper bound on
+the heaviest class must force the second class above the cutoff for
+enumeration. At the same time every disjoint pair above that cutoff
+must fall short of two fifths of the total. With the weights used
+here the margin in the second inequality is just one unit.
+
+\begin{theorem}\label{thm:main}
+Suppose that at most $728$ progression-free subsets of $[171]$ have
+weight at least $5\,981$ for the weights in Table~\ref{tab:w}.
+Then $W(5,3)=171$.
+\end{theorem}
+
+There are $728$ explicit examples. Checking the theorem's hypothesis
+therefore amounts to ruling out a $729$th set. This allows
+us to search for one color class at a time without imposing any
+symmetry on the coloring. Sections~\ref{sec:search} and~\ref{sec:lean}
+describe the exhaustive search and the precise role of native
+evaluation in the proposed proof. The list and the Lean source are
+available at a fixed revision~\cite{code}.
+
+\section{The coloring of length 170}\label{sec:lower}
+
+The multiplicative symmetry of the known coloring~\cite[Fig.~6]{heule}
+gives a short way to check it. We give the formula in the color order
+of the certificate in~\cite{leaps}. Define $\chi\colon\FF_{17}\to\FF_5$
+by
+\[
+  \chi(0)=0,\qquad \chi(3^j\bmod 17)=3^j\bmod 5.
+\]
+The orders of $3$ modulo $17$ and $5$ are $16$ and $4$, respectively.
+Thus $\chi$ is well defined and multiplicative, with $\chi(-1)=1$.
+For an integer argument of $\chi$ we first reduce modulo $17$.
+
+\begin{proposition}\label{prop:lower}
+The coloring $c\colon[170]\to\FF_5$ given by
+\[
+                 c(x)=x-1-\chi(x-14)\pmod 5
+\]
+has no monochromatic three-term arithmetic progression.
+\end{proposition}
+\begin{proof}
+Suppose $x-d,x,x+d$ have the same color, where $1\le d\le84$.
+If $17\mid d$, the three character values agree, so $5\mid d$ as
+well. This would give $85\mid d$.
+
+Otherwise put $t=(x-14)/d$ in $\FF_{17}$. Taking the second difference
+of the colors and dividing by $-\chi(d)$ gives
+\[
+ D(t):=\chi(t-1)+\chi(t+1)-2\chi(t)=0\quad\text{in }\FF_5.
+\]
+Since $\chi$ is even, it suffices to check the following nine values.
+\[
+\begin{array}{c|rrrrrrrrr}
+ t      &0&1&2&3&4&5&6&7&8\\ \hline
+ \chi(t)&0&1&4&3&1&3&2&2&4\\
+ D(t)   &2&2&1&4&4&2&1&2&3
+\end{array}
+\]
+All nine values of $D$ are nonzero.
+\end{proof}
+
+The formula has period $85$. Its $170$ values agree term by term
+with \release{data/lower170.txt}{lower170.txt}. The Lean proof uses
+the word directly. It tests the $\sum_{d=1}^{84}(170-2d)=7\,140$
+progressions in the interval.
+
+\section{A bound for disjoint pairs}\label{sec:pair}
+
+Put $w(S)=\sum_{x\in S} w_x$, where $w_{172-x}=w_x$ and
+Table~\ref{tab:w} specifies $w_1,\ldots,w_{86}$. The total is
+$2\cdot14\,864+272=30\,000$. Write
+\[
+ \HH=\{S\subseteq[171]: S\text{ is progression-free and } w(S)\ge5\,981\}.
+\]
+We obtained the weights by rounding a vector from a linear program
+that sought to minimize the largest weight of a progression-free
+set in a sample. Six unit transfers, each made also at the reflected
+positions, gave the table. No optimality assumption is needed.
+
+\begin{table}[ht]
+\caption{Weights on the first half of the interval, including its midpoint.
+Read each row from left to right.}\label{tab:w}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}r*{10}{r}@{}}
+\toprule
+$x$ & \multicolumn{10}{c}{$w_x$}\\
+\midrule
+1--10 & 100 & 75 & 72 & 79 & 84 & 99 & 83 & 75 & 99 & 104\\
+11--20 & 107 & 104 & 118 & 117 & 127 & 109 & 116 & 134 & 123 & 125\\
+21--30 & 130 & 148 & 138 & 138 & 127 & 149 & 148 & 142 & 134 & 156\\
+31--40 & 149 & 154 & 149 & 154 & 172 & 154 & 156 & 169 & 158 & 168\\
+41--50 & 162 & 174 & 175 & 185 & 178 & 180 & 194 & 199 & 187 & 187\\
+51--60 & 194 & 193 & 191 & 188 & 195 & 204 & 192 & 204 & 202 & 201\\
+61--70 & 204 & 217 & 197 & 220 & 209 & 230 & 217 & 234 & 236 & 237\\
+71--80 & 234 & 233 & 244 & 246 & 241 & 246 & 247 & 258 & 269 & 252\\
+81--86 & 260 & 272 & 281 & 274 & 278 & 272 &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\label{lem:list}
+The list $\LL$ in \release{MathProof/W53Compact.lean}{W53Compact.lean}
+contains $728$ distinct members of $\HH$, with
+\begin{align}
+ \max_{S\in\LL} w(S)&=6\,077,\label{eq:max}\\
+ \max_{\substack{S,T\in\LL\\ S\cap T=\varnothing}}(w(S)+w(T))
+   &=11\,999.\label{eq:sum}
+\end{align}
+\end{lemma}
+\begin{proof}
+We describe the finite checks. Encode $S$ by
+$m(S)=\sum_{x\in S}2^{x-1}$. The $728$ integers in
+\code{Small.masks} are strictly increasing and lie in $[0,2^{171})$.
+For each listed $m$ and each $1\le d\le85$ the bitwise intersection
+\[
+          m\mathbin{\&}(m\gg d)\mathbin{\&}(m\gg 2d)
+\]
+is zero. Indeed, bit $x-1$ of the intersection is set precisely
+when $x,x+d,x+2d$ all belong to the row. Summing the weights of the
+set bits gives a minimum of $5\,981$, attained $30$ times, and a
+maximum of $6\,077$, attained twice.
+
+Of the $\binom{728}{2}=264\,628$ unordered pairs, exactly $290$
+satisfy $m(S)\mathbin{\&}m(T)=0$. The largest sum occurs eight times,
+always with weights $6\,000$ and $5\,999$. For instance, rows $356$
+and $594$, numbered from zero, give such a pair. Figure~\ref{fig:pair} gives the weight pairs. Lean compares each block with the full list in
+\code{Small.all\_checked} and \code{Small.check\_ok}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+The hypothesis and Lemma~\ref{lem:list} give $\HH=\LL$. Suppose
+$[171]$ is partitioned into five progression-free color classes.
+Let $A\ge B$ be the two largest class weights, counting ties and
+allowing empty classes. Then
+\begin{equation}\label{eq:avg}
+           30\,000\le A+4B\le5A.
+\end{equation}
+Consequently $A\ge6\,000$. The heaviest class belongs to $\LL$, so
+$A\le6\,077$ by~\eqref{eq:max}. Substitution in~\eqref{eq:avg} gives
+\[
+              B\ge\left\lceil\frac{30\,000-6\,077}{4}\right\rceil
+                =5\,981.
+\]
+This explains the threshold in the definition of $\HH$. Both classes
+now belong to $\LL$. Their average is at least the average of all
+five classes, so $A+B\ge12\,000$, contrary to~\eqref{eq:sum}.
+
+Every coloring of a longer interval restricts to one of $[171]$.
+Conversely, Proposition~\ref{prop:lower} supplies an avoiding coloring
+of every shorter interval by restriction.
+\end{proof}
+
+\begin{figure}[!ht]
+\centering
+\setlength{\unitlength}{.90pt}
+\begin{picture}(300,186)(-32,-18)
+\linethickness{.5pt}
+\put(0,0){\line(0,1){158}}
+\put(0,0){\line(1,0){249}}
+\put(-4,164){\makebox(0,0)[r]{\small $A$}}
+\put(258,0){\makebox(0,0){\small $B$}}
+\put(0,0){\line(0,-1){3}}\put(0,-10){\makebox(0,0){\scriptsize 5980}}
+\put(50,0){\line(0,-1){3}}\put(50,-10){\makebox(0,0){\scriptsize 5985}}
+\put(100,0){\line(0,-1){3}}\put(100,-10){\makebox(0,0){\scriptsize 5990}}
+\put(150,0){\line(0,-1){3}}\put(150,-10){\makebox(0,0){\scriptsize 5995}}
+\put(200,0){\line(0,-1){3}}\put(200,-10){\makebox(0,0){\scriptsize 6000}}
+\put(0,0){\line(-1,0){3}}\put(-5,0){\makebox(0,0)[r]{\scriptsize 5980}}
+\put(0,25){\line(-1,0){3}}\put(-5,25){\makebox(0,0)[r]{\scriptsize 5985}}
+\put(0,50){\line(-1,0){3}}\put(-5,50){\makebox(0,0)[r]{\scriptsize 5990}}
+\put(0,75){\line(-1,0){3}}\put(-5,75){\makebox(0,0)[r]{\scriptsize 5995}}
+\put(0,100){\line(-1,0){3}}\put(-5,100){\makebox(0,0)[r]{\scriptsize 6000}}
+\put(0,125){\line(-1,0){3}}\put(-5,125){\makebox(0,0)[r]{\scriptsize 6005}}
+\put(0,150){\line(-1,0){3}}\put(-5,150){\makebox(0,0)[r]{\scriptsize 6010}}
+\put(0,0){\line(2,1){238}}
+\put(128,51){\makebox(0,0)[l]{\footnotesize $A=B$}}
+\linethickness{.8pt}
+\put(88,156){\line(2,-1){150}}
+\put(138,146){\makebox(0,0)[l]{\footnotesize $A+B=12\,000$}}
+\put(10,10){\circle*{3}}
+\put(10,20){\circle*{3}}
+\put(10,30){\circle*{3}}
+\put(10,40){\circle*{3}}
+\put(10,45){\circle*{3}}
+\put(10,70){\circle*{3}}
+\put(10,85){\circle*{3}}
+\put(10,90){\circle*{3}}
+\put(10,95){\circle*{3}}
+\put(10,105){\circle*{3}}
+\put(20,45){\circle*{3}}
+\put(20,95){\circle*{3}}
+\put(20,100){\circle*{3}}
+\put(30,30){\circle*{3}}
+\put(30,35){\circle*{3}}
+\put(30,40){\circle*{3}}
+\put(30,60){\circle*{3}}
+\put(30,75){\circle*{3}}
+\put(30,90){\circle*{3}}
+\put(30,100){\circle*{3}}
+\put(30,110){\circle*{3}}
+\put(40,25){\circle*{3}}
+\put(40,40){\circle*{3}}
+\put(40,105){\circle*{3}}
+\put(50,35){\circle*{3}}
+\put(50,40){\circle*{3}}
+\put(50,85){\circle*{3}}
+\put(50,90){\circle*{3}}
+\put(50,95){\circle*{3}}
+\put(50,100){\circle*{3}}
+\put(50,105){\circle*{3}}
+\put(60,70){\circle*{3}}
+\put(60,90){\circle*{3}}
+\put(70,45){\circle*{3}}
+\put(70,75){\circle*{3}}
+\put(70,85){\circle*{3}}
+\put(70,90){\circle*{3}}
+\put(70,95){\circle*{3}}
+\put(70,110){\circle*{3}}
+\put(80,50){\circle*{3}}
+\put(80,55){\circle*{3}}
+\put(80,65){\circle*{3}}
+\put(80,70){\circle*{3}}
+\put(80,75){\circle*{3}}
+\put(80,90){\circle*{3}}
+\put(80,95){\circle*{3}}
+\put(80,100){\circle*{3}}
+\put(90,80){\circle*{3}}
+\put(90,90){\circle*{3}}
+\put(90,95){\circle*{3}}
+\put(100,90){\circle*{3}}
+\put(100,100){\circle*{3}}
+\put(110,95){\circle*{3}}
+\put(120,90){\circle*{3}}
+\put(120,100){\circle*{3}}
+\put(130,90){\circle*{3}}
+\put(150,90){\circle*{3}}
+\put(150,110){\circle*{3}}
+\put(160,90){\circle*{3}}
+\put(160,95){\circle*{3}}
+\put(170,95){\circle*{3}}
+\put(170,105){\circle*{3}}
+\put(180,90){\circle*{3}}
+\put(180,95){\circle*{3}}
+\put(180,100){\circle*{3}}
+\put(190,95){\circle*{3}}
+\put(190,100){\circle{5}}
+\end{picture}
+\caption{Weights $(B,A)$, $B\le A$, of disjoint pairs in $\LL$.
+The circle marks $(5\,999,6\,000)$. A progression-free five-coloring
+would require a point on or above both lines.}
+\label{fig:pair}
+\end{figure}
+
+\section{Checking completeness of the list}\label{sec:search}
+
+The search takes the weights and $\LL$ as input. It tests membership at
+the leaves. We show how each member of $\HH$ reaches such a test up
+to reflection in the search implemented in
+\release{MathProof/W53Engine.lean}{W53Engine.lean}.
+
+\subsection{Parity and reflection}
+For $p\in\{0,1\}$ put
+\[
+     I_p=\{2j+p+1:0\le j<86-p\}.
+\]
+At least one of $S\cap I_0$ and $S\cap I_1$ has weight at least
+$2\,991$, since $2\cdot2\,990=5\,980$. The search tries both choices
+of $p$, first selecting a subset of $I_p$ and then extending it
+on $I_{1-p}$. Each pass branches on the inclusion or exclusion of
+one available point at a time.
+
+Within $I_p$ the indices on the left and right of the central cut are
+$j=42-d$ and $j=43+d$, respectively, for $0\le d\le42$. The last
+right index is absent for $p=1$. The next point has the smallest
+available $d$, with the right side first in a tie. Let $L$ and $R$
+be the two integers whose bits at $d$ record the chosen points on
+the corresponding sides. At the end of the first pass the search
+retains only choices with
+\begin{equation}\label{eq:orient}
+                    \lfloor L/2^p\rfloor\ge R.
+\end{equation}
+Reflection $\rho(x)=172-x$ preserves the weights, parity and
+progression-freeness. On $I_0$ it exchanges the two sides. On $I_1$
+it fixes $86$ and takes left distance $d+1$ to right distance $d$.
+Thus it interchanges the two quantities in~\eqref{eq:orient}.
+For either choice of $p$, one of $S$ and $\rho(S)$ satisfies the
+test. Equality is allowed.
+
+\subsection{Exclusions}
+Whenever two selected points $x,y$ exclude a third point, the latter
+is one of
+\[
+                2x-y,\qquad 2y-x,\qquad (x+y)/2,
+\]
+within the interval and integral. For example, first-pass endpoints
+with indices $2u$ and $2v+1$ have midpoint of index $u+v+p$ in
+$I_{1-p}$. If two second-pass endpoints of indices $j,k$ have
+midpoint of index $i$ in $I_p$, then $j+k+1-2p=2i$.
+These relations allow the program to update several exclusions at
+once by shifts of the bit masks. For coverage it suffices that every
+exclusion is valid. Leaving a forbidden point available can only add
+branches.
+
+\subsection{Weight bounds}
+In each parity the first eight distances on both sides form a central
+block of $16$ positions. On each side the distances $8$ through $24$
+form a block of $17$ positions and the remaining distances a block of
+$18$. The missing position for $I_1$ is always unavailable.
+
+For the available points $M$ of a block, the program looks for a
+three-term progression $T$ in $M$. It checks the proposed triple
+before using the recurrence
+\begin{equation}\label{eq:bound}
+ U(M)=
+ \begin{cases}
+    \displaystyle\max_{x\in T} U(M\setminus\{x\})
+                       &\text{if the triple is valid},\\
+    w(M)               &\text{otherwise}.
+ \end{cases}
+\end{equation}
+Every progression-free subset of $M$ omits a point of $T$.
+Induction on $|M|$ therefore bounds its weight by $U(M)$. The second
+case uses nonnegativity. Each deletion decreases the integer mask,
+so the tables can be filled in increasing order. The two parities
+together use
+\[
+       2(2^{16}+2\cdot2^{17}+2\cdot2^{18})=1\,703\,936
+\]
+entries. Each entry is at most $18\cdot281$, well within $16$ bits.
+
+Let $s$ be the weight already chosen, including the first pass when
+searching the second parity. Write $M_1,\ldots,M_5$ for the available
+points of the five current blocks. The search discards a branch if
+\[
+            s+\sum_{i=1}^5 U(M_i) < b,
+ \qquad b=\begin{cases}2\,991&\text{in the first pass},\\
+                         5\,981&\text{in the second pass}.\end{cases}
+\]
+The first test concerns only the chosen parity. The second concerns
+the whole set. Both comparisons are strict. The first pass uses
+natural numbers for $s$. In the second pass even the crude bound
+$172\cdot281+5\cdot2^{16}$ precludes overflow in a $64$-bit word.
+
+\subsection{Division of the search}
+For each $p$ there are $256$ jobs. On inclusion of the fifth point of
+$I_p$, a fixed function of the two updated masks assigns the branch
+to a job $u\in\{0,\ldots,255\}$. The global index is $2u+p$. Before
+that choice every job for this parity follows the same search. After
+it, the branch stays with the chosen job. Collisions merely group
+several branches together. Since $10\cdot281<2\,991$, every first
+projection of interest passes the fifth inclusion.
+
+Write $\batch(j)$ for the Boolean result of job $j$ as defined in
+\release{MathProof/W53Index.lean}{W53Index.lean}. Put
+\begin{equation}\label{eq:complete}
+ \BB\quad\Longleftrightarrow\quad
+       \batch(j)=\true\quad\text{for every }0\le j<512.
+\end{equation}
+
+\begin{lemma}\label{lem:cover}
+If $\BB$ holds, then $\HH\subseteq\LL$.
+\end{lemma}
+\begin{proof}
+Fix $S\in\HH$. Choose a parity reaching $2\,991$ and an orientation
+$S'\in\{S,\rho(S)\}$ satisfying~\eqref{eq:orient}. Follow the
+inclusion branch for a point of $S'$ and the exclusion branch
+otherwise. At each step the selected points belong to $S'$ and
+every unselected point of $S'$ in the current pass remains available.
+The progression exclusions preserve this invariant. The bounds
+in~\eqref{eq:bound} keep the branch alive, and the fifth inclusion
+selects one of the jobs covered by~\eqref{eq:complete}.
+
+Each step removes the pivot from availability. Each pass has at most
+$86$ points, and an invalid pivot or an exhausted recursion budget
+with candidates left makes the job fail. At the end of the first
+pass the chosen set is exactly $S'\cap I_p$. At the end of the
+second it is $S'$. Its weight is at least $5\,981$, so success
+requires that \emph{both} $S'$ and $\rho(S')$ occur in $\LL$.
+In particular $S\in\LL$.
+\end{proof}
+
+\section{The computation and its formalization}\label{sec:lean}
+
+\begin{computation}\label{comp}
+All $512$ calls in~\eqref{eq:complete} returned $\true$ under native
+evaluation in Lean 4.36.0.
+\end{computation}
+
+By Lemmas~\ref{lem:list} and~\ref{lem:cover}, Computation~\ref{comp}
+gives $\HH=\LL$. Thus, accepting the native evaluations, we obtain
+$W(5,3)=171$ by Theorem~\ref{thm:main}.
+
+\subsection{Formal statement}
+For $n\in\mathbb N$, let $P(n)$ denote the assertion that for every
+$c\colon\{0,\ldots,n-1\}\to\{0,\ldots,4\}$ there exist
+$0\le i<j<k<n$ with $i+k=2j$ and $c(i)=c(j)=c(k)$.
+Adding one to each index recovers the convention used above.
+The formal statement of the conditional result is
+\[
+        \BB\ \Longrightarrow\
+        \bigl(\forall n\in\mathbb N,\quad P(n)\iff 171\le n\bigr).
+\]
+In the code, \code{Engine.complete} expresses $\BB$.
+The proof of \release{MathProof/W53Coverage.lean}{Engine.coverage}
+verifies the bit operations used in Lemma~\ref{lem:cover}.
+The theorem
+\release{VanDerWaerden/Conditional.lean}{threshold\_of\_complete}
+combines coverage with the list checks and the lower bound. These
+proofs use only the standard axioms \code{propext},
+\code{Classical.choice} and \code{Quot.sound}.
+
+\subsection{Native evaluation}
+For each $j$, the tactic \code{decide +native} compiles and evaluates
+the decision procedure. A successful computation introduces one
+axiom asserting
+\[
+           \operatorname{decide}(\batch(j)=\true)=\true
+\]
+for that particular $j$~\cite{lean}. The declaration
+\release{MathProof/W53/compiled/result/End.lean}{Compiled.all\_checked}
+combines the $512$ results. The resulting theorem
+\release{VanDerWaerden/Main.lean}{VanDerWaerden.threshold} has no
+premise, but its proof depends on these $512$ additional axioms.
+Checking the proof term again with the same axioms does not check
+the computations themselves. For the present argument it remains to prove $\HH\subseteq\LL$ using only the standard axioms.
+
+\subsection{Reproduction}
+Revision \code{f4de88dbbfa2} of~\cite{code} contains the source, the
+toolchain specification and the individual job records. In the
+recorded run on 64-bit Windows the elapsed times of the jobs sum to
+$24.32$ hours. With overlapping jobs the interval from the first
+start to the last finish was $2$ hours $27$ minutes $48$ seconds.
+
+From a clean checkout with Lean 4.36.0 and Python 3.11 or later,
+the following commands build the search results, check the main
+declarations and report their axiom dependencies.
+\begin{quote}\small
+\begin{verbatim}
+lake build
+lake build +VanDerWaerden.Main +VanDerWaerden.Audit
+python -I -B -X utf8 scripts/audit.py ../audit-full --strict
+\end{verbatim}
+\end{quote}
+The strict audit exits with status $1$ because of the native axioms.
+The expected entries are \code{compiled\_profile=PASS},
+\code{standard\_only=FAIL} and \code{extra\_count=512} in
+\code{result.json}. The conditional theorem passes the corresponding
+audit with no extra axioms.
+
+\subsection{A comparison of the enumerations}
+As a check on the input list, a separate C++ enumeration used
+six consecutive blocks of widths $14,14,15,15,14,14$ per parity.
+It assigned jobs by the serial number of the fifth inclusion modulo
+$256$ and chose the left side first in a tie.
+It shared the weights, parity split and reflection with the Lean search.
+
+Starting with odd positions gave $175$ records and starting with even
+positions gave $196$.
+After identifying reflections there were $365$ orbits. Five orbits
+occurred for both parity orders, and in one further orbit the first
+projection was symmetric, so both orientations survived. This accounts
+for $365+5+1=371$ records. Exactly two orbits were singletons.
+Restoring reflections gave $2\cdot365-2=728$ distinct sets, agreeing
+with $\LL$ in every bit. The Lean proof uses no C++ output.
+
+\appendix
+\section{A fractional cover of the interval}\label{sec:cover}
+
+\begin{proposition}\label{prop:frac}
+For every choice of nonnegative real numbers $v_1,\ldots,v_{171}$
+with sum $V>0$, some progression-free set $S\subseteq[171]$ satisfies
+$\sum_{x\in S}v_x>V/5$.
+\end{proposition}
+
+\begin{proof}
+Write $S_0,\ldots,S_{727}$ for the members of $\LL$ in increasing
+order of their integer masks. For each pair $(i,a_i)$ in
+Table~\ref{tab:frac} take $a_i$ copies of $S_i$ and $a_i$ copies
+of $\rho(S_i)$. These sets are progression-free by Lemma~\ref{lem:list}.
+Their number, with multiplicity, is $2\sum_i a_i=2\,000\,006$.
+At each $x$ compute the multiplicity
+\[
+        b_x=\sum_i a_i\bigl(\mathbf{1}_{x\in S_i}
+                            +\mathbf{1}_{172-x\in S_i}\bigr).
+\]
+Reading bits $x-1$ and $171-x$ of the indicated masks gives
+\[
+\begin{array}{c|rrrrrrr}
+ b_x-400\,008&0&1&2&3&4&5&6\\ \hline
+ \text{number of positions}&14&26&38&44&30&14&5
+\end{array}
+\]
+Hence the sum of the weights of the sets, counted with multiplicity,
+is $\sum_x b_xv_x\ge400\,008V$. Since $5\cdot400\,008>2\,000\,006$,
+their average exceeds $V/5$.
+\end{proof}
+
+\begin{table}[ht]
+\caption{Indices and multiplicities for Proposition~\ref{prop:frac}.
+Each column pair is read downwards. Indices start at zero.}\label{tab:frac}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rr@{\qquad}rr@{\qquad}rr@{\qquad}rr@{\qquad}rr@{}}
+\toprule
+$i$&$a_i$&$i$&$a_i$&$i$&$a_i$&$i$&$a_i$&$i$&$a_i$\\
+\midrule
+0 & 9259 & 67 & 4761 & 177 & 3126 & 235 & 1412 & 345 & 17163\\
+2 & 11295 & 74 & 4332 & 187 & 13094 & 242 & 17194 & 353 & 8704\\
+3 & 2330 & 77 & 4583 & 188 & 17985 & 244 & 1601 & 355 & 21984\\
+4 & 3019 & 82 & 2634 & 194 & 7179 & 264 & 1316 & 369 & 4192\\
+10 & 23805 & 94 & 333 & 198 & 26588 & 267 & 599 & 387 & 10287\\
+11 & 10112 & 96 & 30329 & 201 & 750 & 271 & 163 & 398 & 9928\\
+17 & 2106 & 100 & 38513 & 202 & 20213 & 272 & 4618 & 408 & 13496\\
+18 & 5725 & 101 & 400 & 208 & 12535 & 280 & 16466 & 420 & 13655\\
+19 & 628 & 103 & 7225 & 209 & 9377 & 288 & 7326 & 430 & 6298\\
+21 & 22609 & 114 & 17835 & 212 & 5810 & 289 & 9471 & 434 & 3317\\
+28 & 20055 & 119 & 18671 & 216 & 3183 & 291 & 16657 & 484 & 18566\\
+29 & 19429 & 120 & 5563 & 217 & 20884 & 298 & 18040 & 490 & 19086\\
+32 & 9898 & 147 & 7065 & 219 & 4293 & 301 & 20480 & 495 & 2820\\
+38 & 2092 & 150 & 39190 & 222 & 16880 & 314 & 9443 & 537 & 905\\
+39 & 307 & 158 & 29555 & 230 & 501 & 316 & 20505 & 548 & 18896\\
+48 & 15831 & 164 & 14878 & 233 & 4480 & 319 & 19845 & 552 & 27998\\
+51 & 5835 & 173 & 21839 & 234 & 9554 & 320 & 26285 & 689 & 19507\\
+60 & 3307 &  &  &  &  &  &  &  & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\pagebreak[3]
+\section*{Use of AI tools}
+AI agents in OpenAI Codex contributed to the mathematical argument,
+wrote the search and Lean code, ran the computational checks and
+drafted the manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{ahmed}
+T.~Ahmed,
+\href{https://math.colgate.edu/~integers/l71/l71.pdf}{On computation of exact van der Waerden numbers},
+\emph{Integers} \textbf{11} (2011), A71.
+
+\bibitem{heule}
+M.~J.~H.~Heule,
+\href{https://doi.org/10.4310/JOC.2017.v8.n3.a1}{Avoiding triples in arithmetic progression},
+\emph{J. Combin.} \textbf{8} (2017), no.~3, 391--422.
+
+\bibitem{hw}
+M.~Heule and T.~Walsh,
+\href{https://arxiv.org/abs/1004.2624}{Symmetry within solutions},
+\emph{Proc. Twenty-Fourth AAAI Conference on Artificial Intelligence}
+(2010), 77--82.
+
+\bibitem{lean}
+Lean developers,
+\href{https://lean-lang.org/doc/reference/4.36.0/ValidatingProofs/}{Validating a Lean proof},
+\emph{The Lean Language Reference}, version 4.36.0.
+
+\bibitem{leaps}
+Leaps in Bounds,
+\href{https://github.com/daniel-munro/leaps-in-bounds/blob/87d8d597dd8dd04c031cc8b365a61e56959925ca/certificates/van-der-waerden/van-der-waerden-5-3-lower-171.yml}{Lower-bound certificate for $W(5,3)$},
+submitted by \code{himin397}, revision \code{87d8d59} (2026).
+
+\bibitem{sidon}
+E.~Rold\'an-Pensado, M.~Raggi and T.~Garibay,
+Bounds for Sidon--Ramsey and van der Waerden numbers,
+\href{https://arxiv.org/abs/2611.41715v2}{arXiv:2611.41715v2} (2026).
+
+\bibitem{code}
+J.~Ryu, \emph{Five colours and three-term progressions in Lean},
+source code and computation records (2026),
+\href{https://github.com/nogongpal-pixel/vdw-5-3-171-lean/tree/f4de88dbbfa22884577139a70957d38ee09e7eb4}{revision \code{f4de88dbbfa2}}.
+\url{https://github.com/nogongpal-pixel/vdw-5-3-171-lean}.
+\end{thebibliography}
+\end{document}

@@ -4,6 +4,12 @@
 
 This source snapshot invites independent review. The upper bound and the exact threshold use 512 native decisions. A check restricted to standard Lean axioms rejects those dependencies. The remaining obligation for a proof using only standard axioms is the completeness of the list of high-weight progression-free sets.
 
+## Paper
+
+Jeongmu Ryu, *A weighted search for the van der Waerden number $W(5,3)$*.
+
+[Read the preprint (PDF, 7 pages)](paper/W53-paper.pdf) · [LaTeX source](paper/main.tex) · [Lean revision cited in the paper](https://github.com/nogongpal-pixel/vdw-5-3-171-lean/tree/f4de88dbbfa22884577139a70957d38ee09e7eb4)
+
 ## Statement
 
 For a natural number $n$, [`P n`](VanDerWaerden/Definitions.lean) says that every function from $\{1,\ldots,n\}$ to five colours has three equally spaced positions of one colour. The three positions must be distinct. A colouring can omit colours. Lean uses zero-based indices and natural number arithmetic.
