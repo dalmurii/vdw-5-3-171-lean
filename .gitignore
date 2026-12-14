@@ -1,0 +1,17 @@
+/.lake/
+/.runs/
+/.research-cache/
+__pycache__/
+*.pyc
+*.olean
+*.olean.*
+*.ilean
+*.ir
+*.c.o
+*.dll
+*.obj
+*.exe
+/paper/*.aux
+/paper/*.out
+/paper/*.log
+/paper/*.pdf

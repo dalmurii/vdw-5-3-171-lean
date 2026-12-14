@@ -1,0 +1,61 @@
+{
+  "artifacts": {
+    "End.lean": "4c2cfcccbb647cae87d8b1e4c4aeaeb8b7978d254bf57b383f8ba9c5669feb21",
+    "axioms.txt": "2a3f44b5b3cf859f20fc01bbf94b361cb526ac02445751e608ea6f34ddc67954",
+    "inputs.json": "0b81331bdd8ed9dcbbeb2f787cabcb7064c0ed39ca18e893d51ef68271d122f9",
+    "jobs.tsv": "3cb1a4485b6d5bfefc97dd8507e2e6c45398d7ee4c89123e5b8d714f0d6ec1e6"
+  },
+  "end_olean_sha256": "fe29ace4f02840ee8001ee4ba89dfd7408306aa5fe105f42349ae3e8a5fb6209",
+  "files": {
+    "MathProof/W53.lean": "bbb38aab11c107c9da2f0fbea0e106b0799755c245988300be1c52c744268f9b",
+    "MathProof/W53/compiled/End.lean.in": "28479caa0e49e69840aa8c015a0ef00607022de762d29022534cfa9e04062fa8",
+    "MathProof/W53/compiled/Omission.lean": "7e80cc7b290904d313c2deddb579414ddb9f5f4192c9f6b2256db8df5e2d1ce5",
+    "MathProof/W53/compiled/deps.txt": "7fe793b7a0dce33add42837159652e5d5a9a187776d967c39e440740c7553035",
+    "MathProof/W53/compiled/execute.py": "3be7a91234ad2383b83bd0743c50335e4758ab086ebe5ff2bca851e9216bbac4",
+    "MathProof/W53/compiled/join.py": "06803b4dc1ed11213f82cb905515cb2c5c6bdca76255ff8aa07042bc1b0b7624",
+    "MathProof/W53/compiled/prepare.py": "2e93ed711d81d35218f2c342195603b831d300ce9803cac3598eb3f61a16fc19",
+    "MathProof/W53/compiled/review.py": "fbbd86694ee0683a82af0fdd1dbabfa322888b31d17e4de9b5b0218f7abdb805",
+    "MathProof/W53/compiled/run.py": "7654a3cf6da5181a77f7c175fe8b1b45d90063c64a55f973d77b932440e4f913",
+    "MathProof/W53Bits.lean": "30c498fe484c464616ed597d23f6010b4cac220ee9dda1f021ed961d38e4a2d4",
+    "MathProof/W53Blocks.lean": "45e11fa0c2540279e045eea25f7d07fb3815707b30aba5e0116bc9537f5257ae",
+    "MathProof/W53Bonus.lean": "ae7df9b236867b1a62047f57e28796988c1aa9d1c7a625ab9e82efc295ae401b",
+    "MathProof/W53Census.lean": "8e4611f2b06af49a4d68eeef0e3773625b7c3a58b91d59c85b0c7d6e9b4ff1ca",
+    "MathProof/W53Compact.lean": "74d93fa851d9033830c5c1c658cb423589582617404548377c3acb1a212ce33e",
+    "MathProof/W53Coverage.lean": "52fa8bfbb0e4ddacae97c64cd9dcf259e1f0957c48296165186e1ee95fd4c141",
+    "MathProof/W53Direct.lean": "ae05aa911d5169aed467cf9a604fae21b417cc9076b3231b921209fb9c47c621",
+    "MathProof/W53Edges.lean": "723f54bf6a91dbddfff990a39544ff757e141ee6e5457679ccb1413d32c68619",
+    "MathProof/W53Engine.lean": "bf14d0f2c96d2ed385f7e8a281b10154c6fffc6e4cbf1296ab76428a08fe00b9",
+    "MathProof/W53Finite.lean": "7bcc141ad45d6675e300b610a7f831ef2105eb295fab0afbf6d747425aa3973d",
+    "MathProof/W53Index.lean": "c31451fa9a4d50c4a99d0be8ac75bd240727a6807936bb01750725ec4ceef000",
+    "MathProof/W53IndexProof.lean": "80e16858723ab9e5341bd0df1ce4996c0abb44c81db0069c4218c48cf5e635ec",
+    "MathProof/W53Machine.lean": "558ac1471f97392db724c51008971a189284711d907d57cf41fd4339b92471e1",
+    "MathProof/W53Mask.lean": "e292cc0da97812a7902ff73001e2bd740635e73ffdba479c821b4567b071e6d8",
+    "MathProof/W53Middle.lean": "85282ebe37c4e34b15cdbed23fb725e05f4bf077956b47e4341127f83e23329b",
+    "MathProof/W53Orientation.lean": "b1b8deac5a7395b272fcf1bbde4c8b7b4c80cc78c7c1e3daeabe1d56363849cc",
+    "MathProof/W53Packing.lean": "f0f247e1d70282c817d13a4d08b0eeba47464b82d2593bae627cf08b6371be70",
+    "MathProof/W53Positions.lean": "58d1c5fec7819c366f164bfc685c156b8666aa96012a6b7e5d59cd7094048119",
+    "MathProof/W53Pricing.lean": "635546a119ac80ad863aa4994f9d0435d31ff6fbf55e3cd6d1a4ee07dcb55516",
+    "MathProof/W53Projection.lean": "d81bc088a7f399a230f082fb55bbff50659c5e0bcaaeba16164e37fcbc0c979e",
+    "MathProof/W53Scores.lean": "5530e17fbc407856adbbdd01da01e8d9960eafa56afef793cecb79a45b992fe2",
+    "MathProof/W53Search.lean": "8d4fe47404e0c5362a7731bb23f69f5018e3181be604791f1e3c5bc89fce3c74",
+    "MathProof/W53Shards.lean": "fb3d4c4f0b0f773d2cf9f1ede250a59e89a7e2dc2d51dc24c50bae14d7cbb522",
+    "MathProof/W53Tail.lean": "b422bdd044f5fb3cd02d103b3846030b8762307a92b4653160c869d0f28223d5",
+    "MathProof/W53Tracks.lean": "877209c05b7c1dc57703271e5005d99433c51aa1a3ac20479e1c5dd66f22879c",
+    "MathProof/W53Traversal.lean": "43ec04335aff412108b2b54508f82a9961cc82eb70883ee53fdb2170355405e2",
+    "MathProof/W53Workers.lean": "87eef51f8c4b91e105aa1e9ac30eae14b48bdaeae7f56b236abf78d9f721b9e6"
+  },
+  "native_axioms": 512,
+  "result": "accepted by Lean 4.36.0, using compiled evaluation on 512 closed decisions",
+  "standard_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "theorem": "MathProof.W53.Compiled.certification",
+  "timing": [
+    "2026-12-13T13:28:41+00:00",
+    "2026-12-13T15:56:29+00:00",
+    87551.216
+  ],
+  "types_stdout_sha256": "94570888a0265cb999466e1b1d5159635bf9f3990d9a0c9e112bac8e2e6791b6"
+}

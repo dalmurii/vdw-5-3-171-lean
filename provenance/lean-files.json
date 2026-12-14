@@ -1,0 +1,72 @@
+{
+  "commit": "53cbbc31b3ecff79d9e0362e91efe0700534f4b4",
+  "files": [
+    {
+      "bytes": 160,
+      "path": ".gitignore",
+      "sha256": "7908b66caf35e6293b529fc2a30bef301d5625bd76e72875995bb116fc247b88"
+    },
+    {
+      "bytes": 1475,
+      "path": "VanDerWaerden/Audit.lean",
+      "sha256": "e7c195ee08e7b325ee3b6179a90a26d3267d98ab4e152c2230ea46cfaa3d6b10"
+    },
+    {
+      "bytes": 963,
+      "path": "VanDerWaerden/Conditional.lean",
+      "sha256": "5b33ecbe4da5035bd6f1e917ed78c9388a12839ee60e800cc91e70bd2a77a507"
+    },
+    {
+      "bytes": 810,
+      "path": "VanDerWaerden/Definitions.lean",
+      "sha256": "0a3e60ffbaac14c2c2fdf4b1f67300fc2a237d8498d7a330a680560221ba3d25"
+    },
+    {
+      "bytes": 1289,
+      "path": "VanDerWaerden/LowerBound.lean",
+      "sha256": "53fd2f23c0fbe350084c6bd4bd293809ee7150a0d4c6de3be268f4ac190574a0"
+    },
+    {
+      "bytes": 315,
+      "path": "VanDerWaerden/Main.lean",
+      "sha256": "b91b17196a553463202148607670ae19362729e609f308d959134bfbbab76240"
+    },
+    {
+      "bytes": 660,
+      "path": "VanDerWaerden/Reference.lean",
+      "sha256": "1834ea67585e5d3ad8d1efe9e044d04f5edd976b6f2bb830591654e60363af7b"
+    },
+    {
+      "bytes": 257,
+      "path": "VanDerWaerden/UpperBound.lean",
+      "sha256": "d8d9bdc5b69e9cb4da99f895b6978c31eeebc8030c4b0f702487e223e2856a7a"
+    },
+    {
+      "bytes": 171,
+      "path": "data/lower170.txt",
+      "sha256": "cf4a6fc2a248a6da2764a9c6a10c39ac0b19cc9e673a6f585ad3472b85e59ab5"
+    },
+    {
+      "bytes": 134,
+      "path": "lake-manifest.json",
+      "sha256": "64854901e5626a6bf4c8110fcadbe97cb7e72e9f7472d55a810dd6cda881bd92"
+    },
+    {
+      "bytes": 1492,
+      "path": "lakefile.lean",
+      "sha256": "8f4eb820957c8f65b470dffe41b8865e48811efb11766d40830d7ae495dfd724"
+    },
+    {
+      "bytes": 1069,
+      "path": "provenance/leaps-in-bounds/LICENSE",
+      "sha256": "d9cdf834feda9eba59b4fb50700a7ae8ba0c09d0dd6bfe461cdea4c03a1d8994"
+    },
+    {
+      "bytes": 4276,
+      "path": "scripts/native.py",
+      "sha256": "1e32349ef715cd918220cb7dcf4041fd652ae03a6d581276912800835a865472"
+    }
+  ],
+  "parent": "1f064b45d3b3686b19da773b1a8972f2d7512a6c",
+  "tree": "e77a744deb321dc2188f589a43e02e81e0d9bb5c"
+}

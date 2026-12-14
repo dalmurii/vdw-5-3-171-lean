@@ -1,0 +1,78 @@
+import MathProof.W53Coverage
+import MathProof.W53Finite
+-- @imports
+
+/- This proof uses Lean's native evaluation of 512 closed expressions.
+   Print and check all additional assumptions, including each worker's.
+   The standard-kernel conditional theorem is Engine.certification. -/
+
+namespace MathProof.W53.Compiled
+
+set_option Elab.async false
+set_option maxHeartbeats 8000000
+set_option maxRecDepth 10000
+
+def Segment (lo hi : Nat) : Prop :=
+  ∀ i : Nat, lo ≤ i → i < hi → Engine.batch i = true
+
+theorem single (i : Nat) (b : Engine.batch i = true) : Segment i (i+1) := by
+  intro j hj hj'
+  rw [show j = i by omega]
+  exact b
+
+theorem append {i m k : Nat} (left : Segment i m) (right : Segment m k) : Segment i k := by
+  intro n hn hk
+  by_cases h : n < m
+  · exact left n hn h
+  · exact right n (by omega) hk
+
+-- @segments
+
+theorem all_checked : Engine.complete := by
+  intro i hi
+  exact result i (Nat.zero_le i) hi
+
+theorem upper : Census.atMost Small.values 5980 728 := Engine.upper_bound all_checked
+theorem no_729 : ¬ Census.atLeast Small.values 5980 729 := Engine.no_extra all_checked
+theorem classification : ∀ n : Nat, feasible n ↔ n < 171 := Engine.classify_all all_checked
+
+theorem certification :
+    Mask.covers Small.values 5980 Small.masks ∧
+    Census.atLeast Small.values 5980 728 ∧ Census.atMost Small.values 5980 728 ∧
+    (¬ Census.atLeast Small.values 5980 729) ∧ (∀ n : Nat, feasible n ↔ n < 171) :=
+  Engine.certification all_checked
+
+theorem have_728 : Finite.choose 728 := Finite.have_728
+
+/-- For each n, quantify over functions on Fin 171, without using masks. -/
+theorem exact_count (n : Nat) : Finite.choose n ↔ n ≤ 728 :=
+  Finite.select_iff all_checked n
+
+/-- Two of the 729 rows are equal as functions on all 171 positions. -/
+theorem duplicate (f : Fin 729 → Fin 171 → Bool)
+    (h : ∀ i, (∀ a b c : Fin 171, a.val < b.val → b.val < c.val →
+      a.val + c.val = 2*b.val → f i a = true → f i b = true → f i c = false) ∧
+      5981 ≤ ((List.finRange 171).map (fun a =>
+        if f i a then Small.values[a.val]?.getD 0 else 0)).sum) :
+    ∃ i j, i ≠ j ∧ f i = f j :=
+  Finite.duplicate all_checked f h
+
+/-- The van der Waerden number for five colors and three terms. -/
+theorem van_der_waerden (n : Nat) :
+    (∀ c : Fin n → Fin 5, ∃ i j k : Fin n,
+      i.val < j.val ∧ j.val < k.val ∧ i.val + k.val = 2*j.val ∧ c i = c j ∧ c j = c k) ↔
+    171 ≤ n :=
+  Finite.mono_iff all_checked n
+
+#print axioms Engine.certification
+#print axioms have_728
+#print axioms all_checked
+#print axioms upper
+#print axioms certification
+#print axioms no_729
+#print axioms classification
+#print axioms exact_count
+#print axioms duplicate
+#print axioms van_der_waerden
+
+end MathProof.W53.Compiled
