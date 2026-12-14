@@ -4,6 +4,20 @@
 
 This source snapshot invites independent review. The upper bound and the exact threshold use 512 native decisions. A check restricted to standard Lean axioms rejects those dependencies. The remaining obligation for a proof using only standard axioms is the completeness of the list of high-weight progression-free sets.
 
+## Kernel verification in progress
+
+The [SAT supplement](supplement/sat-split/README.md) proves in Lean that a
+729th qualifying mask exists if and only if a specific Boolean formula is
+satisfiable. [The equivalence](supplement/sat-split/BridgeExact.lean) and
+[the partial exclusions](supplement/sat-split/Eliminate.lean) use only
+standard axioms. **Global unsatisfiability remains open on this path.**
+The supplement does not discharge the 512 native decisions in the main proof.
+
+Run `python -I -B -X utf8 supplement/sat-split/replay.py /path/to/lean`
+with the pinned Lean executable for a separate, single-worker source replay.
+The fast checks below cover the original 60 inputs. The supplement has
+[its own source hashes and partial results](supplement/sat-split/progress.json).
+
 ## Paper
 
 Jeongmu Ryu, *A weighted search for the van der Waerden number $W(5,3)$*.
@@ -67,4 +81,4 @@ The full strict audit is **expected to exit with code 1**. Inspect `../audit-ful
 
 The [lower-bound word](data/lower170.txt) matches the [existing certificate in Leaps in Bounds](https://github.com/daniel-munro/leaps-in-bounds/blob/87d8d597dd8dd04c031cc8b365a61e56959925ca/certificates/van-der-waerden/van-der-waerden-5-3-lower-171.yml). Its [MIT notice](provenance/leaps-in-bounds/LICENSE) is retained for that material. No new project-wide licence is granted by this snapshot.
 
-AI assistants contributed to the search, formalization, testing and preparation of these files. This release makes no claim of human peer review or priority. It contains the Lean proof candidate and its reproduction inputs. Experimental extensions to the standard-axiom portion are maintained separately.
+AI assistants contributed to the search, formalization, testing and preparation of these files. This release makes no claim of human peer review or priority. It contains the Lean proof candidate, its reproduction inputs and a separate SAT supplement.
